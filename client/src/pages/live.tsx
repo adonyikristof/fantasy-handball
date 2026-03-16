@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useI18n } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth";
 import { useQuery } from "@tanstack/react-query";
 import { authApiRequest } from "@/lib/api";
@@ -13,7 +14,7 @@ function MatchStatusBadge({ status }: { status: string }) {
   if (status === "LIVE") {
     return (
       <Badge className="bg-destructive/20 text-destructive border-0 animate-pulse-live text-xs" data-testid="badge-live">
-        🔴 LIVE
+        🔴 {t("live.match.live")}
       </Badge>
     );
   }
@@ -25,6 +26,7 @@ function MatchStatusBadge({ status }: { status: string }) {
 
 export default function LivePage() {
   const { token } = useAuth();
+  const { t } = useI18n();
   const [autoRefresh, setAutoRefresh] = useState(true);
 
   const { data: team, isLoading: teamLoading } = useQuery({
@@ -90,10 +92,10 @@ export default function LivePage() {
     <div className="space-y-4">
       <div className="flex justify-between items-center">
         <h1 className="text-xl font-bold text-foreground flex items-center gap-2">
-          <Zap className="h-5 w-5 text-secondary" /> Élő Központ
+          <Zap className="h-5 w-5 text-secondary" /> {t("live.title")}
         </h1>
         <Badge variant="outline" className="text-xs">
-          Auto-frissítés: {autoRefresh ? "BE" : "KI"}
+          {t("live.autoRefresh")}: {autoRefresh ? t("live.autoRefresh.on") : t("live.autoRefresh.off")}
         </Badge>
       </div>
 
@@ -133,10 +135,10 @@ export default function LivePage() {
       <Tabs defaultValue="team" className="w-full">
         <TabsList className="bg-muted/50">
           <TabsTrigger value="team" data-testid="tab-my-team">
-            <Users className="h-4 w-4 mr-1" /> Saját csapatom
+            <Users className="h-4 w-4 mr-1" /> {t("live.tabs.myTeam")}
           </TabsTrigger>
           <TabsTrigger value="matches" data-testid="tab-matches">
-            <Zap className="h-4 w-4 mr-1" /> Meccsek
+            <Zap className="h-4 w-4 mr-1" /> {t("live.tabs.matches")}
           </TabsTrigger>
         </TabsList>
 

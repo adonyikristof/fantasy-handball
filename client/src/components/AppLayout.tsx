@@ -1,5 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/lib/auth";
+import { useI18n, LANGUAGES, type Language } from "@/lib/i18n";
 import { LogoFull, Logo } from "./Logo";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -8,6 +9,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 import {
   LayoutDashboard,
@@ -19,18 +21,56 @@ import {
   User,
   Menu,
   X,
+  Globe,
+  ChevronDown,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
-const navItems = [
-  { href: "/dashboard", label: "Irányítópult", icon: LayoutDashboard },
-  { href: "/squad", label: "Csapatépítő", icon: Users },
-  { href: "/live", label: "Élő központ", icon: Zap },
-  { href: "/leagues", label: "Ligák", icon: Trophy },
-];
+function LanguageSwitcher() {
+  const { lang, setLang } = useI18n();
+  const current = LANGUAGES.find(l => l.code === lang)!;
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button
+          className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors border border-border/50"
+          data-testid="button-language-switcher"
+        >
+          <Globe className="h-3.5 w-3.5" />
+          <span className="hidden sm:inline">{current.flag} {current.label}</span>
+          <span className="sm:hidden">{current.flag}</span>
+          <ChevronDown className="h-3 w-3 opacity-60" />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-44">
+        {LANGUAGES.map(l => (
+          <DropdownMenuItem
+            key={l.code}
+            onClick={() => setLang(l.code as Language)}
+            className={`flex items-center gap-2 cursor-pointer ${lang === l.code ? "text-primary font-semibold" : ""}`}
+            data-testid={`lang-option-${l.code}`}
+          >
+            <span className="text-base">{l.flag}</span>
+            <span>{l.label}</span>
+            {lang === l.code && <span className="ml-auto text-primary text-xs">✓</span>}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
 
 function AppSidebar({ currentPath }: { currentPath: string }) {
   const { isAdmin } = useAuth();
+  const { t } = useI18n();
+
+  const navItems = [
+    { href: "/dashboard", labelKey: "nav.dashboard" as const, icon: LayoutDashboard },
+    { href: "/squad", labelKey: "nav.squad" as const, icon: Users },
+    { href: "/live", labelKey: "nav.live" as const, icon: Zap },
+    { href: "/leagues", labelKey: "nav.leagues" as const, icon: Trophy },
+  ];
 
   return (
     <aside className="hidden lg:flex flex-col w-56 border-r border-border bg-card min-h-screen pt-4">
@@ -53,7 +93,7 @@ function AppSidebar({ currentPath }: { currentPath: string }) {
                 }`}
               >
                 <item.icon className="h-4 w-4" />
-                {item.label}
+                {t(item.labelKey)}
               </div>
             </Link>
           );
@@ -69,7 +109,7 @@ function AppSidebar({ currentPath }: { currentPath: string }) {
               }`}
             >
               <Shield className="h-4 w-4" />
-              Admin
+              {t("nav.admin")}
             </div>
           </Link>
         )}
@@ -80,8 +120,16 @@ function AppSidebar({ currentPath }: { currentPath: string }) {
 
 function AppHeader() {
   const { user, logout, isAuthenticated } = useAuth();
+  const { t } = useI18n();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [location] = useLocation();
+
+  const navItems = [
+    { href: "/dashboard", labelKey: "nav.dashboard" as const, icon: LayoutDashboard },
+    { href: "/squad", labelKey: "nav.squad" as const, icon: Users },
+    { href: "/live", labelKey: "nav.live" as const, icon: Zap },
+    { href: "/leagues", labelKey: "nav.leagues" as const, icon: Trophy },
+  ];
 
   return (
     <>
@@ -102,7 +150,10 @@ function AppHeader() {
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
+            {/* Language Switcher — always visible, top-right */}
+            <LanguageSwitcher />
+
             {isAuthenticated && user ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -120,19 +171,20 @@ function AppHeader() {
                     <User className="h-3 w-3 mr-2" />
                     {user.email}
                   </DropdownMenuItem>
+                  <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={logout} data-testid="button-logout">
                     <LogOut className="h-4 w-4 mr-2" />
-                    Kijelentkezés
+                    {t("nav.logout")}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : (
               <div className="flex gap-2">
                 <Link href="/login">
-                  <Button variant="ghost" size="sm" data-testid="link-login">Bejelentkezés</Button>
+                  <Button variant="ghost" size="sm" data-testid="link-login">{t("nav.login")}</Button>
                 </Link>
                 <Link href="/register">
-                  <Button size="sm" data-testid="link-register">Regisztráció</Button>
+                  <Button size="sm" data-testid="link-register">{t("nav.register")}</Button>
                 </Link>
               </div>
             )}
@@ -155,7 +207,7 @@ function AppHeader() {
                     }`}
                   >
                     <item.icon className="h-5 w-5" />
-                    {item.label}
+                    {t(item.labelKey)}
                   </div>
                 </Link>
               );

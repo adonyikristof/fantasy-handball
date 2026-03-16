@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useI18n } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth";
 import { useQuery } from "@tanstack/react-query";
 import { authApiRequest } from "@/lib/api";
@@ -35,6 +36,7 @@ const LIVE_EVENTS = [
 ];
 
 export default function AdminPage() {
+  const { t } = useI18n();
   const { token, isAdmin } = useAuth();
   const [playerSearch, setPlayerSearch] = useState("");
 

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useI18n } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { authApiRequest } from "@/lib/api";
@@ -26,6 +27,7 @@ function MedalIcon({ rank }: { rank: number }) {
 
 export default function LeaguesPage() {
   const { token, user } = useAuth();
+  const { t } = useI18n();
   const { toast } = useToast();
   const [newLeagueName, setNewLeagueName] = useState("");
   const [inviteCode, setInviteCode] = useState("");
@@ -58,12 +60,12 @@ export default function LeaguesPage() {
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["/api/leagues"] });
-      toast({ title: "Liga létrehozva!", description: `Meghívókód: ${data.inviteCode}` });
+      toast({ title: t("leagues.created"), description: `${t("leagues.created.desc")} ${data.inviteCode}` });
       setCreateOpen(false);
       setNewLeagueName("");
     },
     onError: (err: any) => {
-      toast({ title: "Hiba", description: err.message, variant: "destructive" });
+      toast({ title: t("leagues.error"), description: err.message, variant: "destructive" });
     },
   });
 
@@ -74,18 +76,18 @@ export default function LeaguesPage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/leagues"] });
-      toast({ title: "Csatlakoztál!", description: "Sikeresen csatlakoztál a ligához." });
+      toast({ title: t("leagues.joined"), description: t("leagues.joined.desc") });
       setJoinOpen(false);
       setInviteCode("");
     },
     onError: (err: any) => {
-      toast({ title: "Hiba", description: err.message, variant: "destructive" });
+      toast({ title: t("leagues.error"), description: err.message, variant: "destructive" });
     },
   });
 
   const copyInviteCode = (code: string) => {
     navigator.clipboard?.writeText(code);
-    toast({ title: "Másolva!", description: `Meghívókód: ${code}` });
+    toast({ title: t("leagues.copied"), description: `${t("leagues.copied.desc")} ${code}` });
   };
 
   if (lbLoading || lgLoading) {

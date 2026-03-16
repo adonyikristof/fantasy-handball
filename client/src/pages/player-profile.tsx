@@ -1,4 +1,5 @@
 import { useRoute } from "wouter";
+import { useI18n } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth";
 import { useQuery } from "@tanstack/react-query";
 import { authApiRequest } from "@/lib/api";

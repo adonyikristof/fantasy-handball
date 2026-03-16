@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/lib/auth";
+import { useI18n } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -12,6 +13,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 
 export default function LoginPage() {
   const { login } = useAuth();
+  const { t } = useI18n();
   const [, setLocation] = useLocation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -22,7 +24,7 @@ export default function LoginPage() {
     e.preventDefault();
     setError("");
     if (!email || !password) {
-      setError("Minden mező kitöltése kötelező");
+      setError(t("auth.login.error.required"));
       return;
     }
     setLoading(true);
@@ -30,7 +32,7 @@ export default function LoginPage() {
       await login(email, password);
       setLocation("/dashboard");
     } catch (err: any) {
-      setError(err.message?.includes("401") ? "Hibás email vagy jelszó" : "Hiba történt a bejelentkezés során");
+      setError(err.message?.includes("401") ? t("auth.login.error.invalid") : t("auth.login.error.generic"));
     } finally {
       setLoading(false);
     }
@@ -50,8 +52,8 @@ export default function LoginPage() {
               <LogoFull />
             </Link>
           </div>
-          <CardTitle className="text-xl">Bejelentkezés</CardTitle>
-          <CardDescription>Üdv újra! Jelentkezz be a fiókodba.</CardDescription>
+          <CardTitle className="text-xl">{t("auth.login.title")}</CardTitle>
+          <CardDescription>{t("auth.login.subtitle")}</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -63,11 +65,11 @@ export default function LoginPage() {
             )}
 
             <div className="space-y-2">
-              <Label htmlFor="email">Email cím</Label>
+              <Label htmlFor="email">{t("auth.login.email")}</Label>
               <Input
                 id="email"
                 type="email"
-                placeholder="pelda@email.hu"
+                placeholder="example@email.com"
                 value={email}
                 onChange={e => setEmail(e.target.value)}
                 data-testid="input-email"
@@ -75,7 +77,7 @@ export default function LoginPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="password">Jelszó</Label>
+              <Label htmlFor="password">{t("auth.login.password")}</Label>
               <Input
                 id="password"
                 type="password"
@@ -88,7 +90,7 @@ export default function LoginPage() {
 
             <Button type="submit" className="w-full" disabled={loading} data-testid="button-login">
               {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Bejelentkezés
+              {t("auth.login.button")}
             </Button>
 
             <div className="relative my-4">
@@ -96,7 +98,7 @@ export default function LoginPage() {
                 <div className="w-full border-t border-border" />
               </div>
               <div className="relative flex justify-center text-xs">
-                <span className="bg-card px-2 text-muted-foreground">vagy</span>
+                <span className="bg-card px-2 text-muted-foreground">{t("auth.login.or")}</span>
               </div>
             </div>
 
@@ -104,18 +106,18 @@ export default function LoginPage() {
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button variant="outline" type="button" disabled className="w-full">
-                    <SiGoogle className="mr-2 h-4 w-4" /> Google
+                    <SiGoogle className="mr-2 h-4 w-4" /> {t("auth.login.google")}
                   </Button>
                 </TooltipTrigger>
-                <TooltipContent>Hamarosan elérhető</TooltipContent>
+                <TooltipContent>{t("auth.login.comingSoon")}</TooltipContent>
               </Tooltip>
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button variant="outline" type="button" disabled className="w-full">
-                    <SiFacebook className="mr-2 h-4 w-4" /> Facebook
+                    <SiFacebook className="mr-2 h-4 w-4" /> {t("auth.login.facebook")}
                   </Button>
                 </TooltipTrigger>
-                <TooltipContent>Hamarosan elérhető</TooltipContent>
+                <TooltipContent>{t("auth.login.comingSoon")}</TooltipContent>
               </Tooltip>
             </div>
 
@@ -126,12 +128,12 @@ export default function LoginPage() {
                 className="text-xs text-secondary hover:underline"
                 data-testid="button-demo-fill"
               >
-                Demo fiók használata (demo@fantasy.hu / demo123)
+                {t("auth.login.demo")}
               </button>
               <p className="text-sm text-muted-foreground">
-                Nincs fiókod?{" "}
+                {t("auth.login.noAccount")}{" "}
                 <Link href="/register" className="text-primary hover:underline" data-testid="link-to-register">
-                  Regisztrálj itt
+                  {t("auth.login.registerLink")}
                 </Link>
               </p>
             </div>

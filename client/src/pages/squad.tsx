@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { useI18n } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { authApiRequest } from "@/lib/api";
@@ -17,15 +18,11 @@ import {
 } from "lucide-react";
 
 const POSITIONS = ["ALL", "GK", "LW", "RW", "LB", "RB", "CB", "PIVOT"];
-const POS_LABELS: Record<string, string> = {
-  ALL: "Mind", GK: "Kapus", LW: "Bal szélső", RW: "Jobb szélső",
-  LB: "Bal átlövő", RB: "Jobb átlövő", CB: "Irányító", PIVOT: "Beálló",
-};
-
 const MAX_FROM_SAME_CLUB = 3;
 
 export default function SquadPage() {
   const { token } = useAuth();
+  const { t } = useI18n();
   const { toast } = useToast();
   const [posFilter, setPosFilter] = useState("ALL");
   const [clubFilter, setClubFilter] = useState("all");
@@ -76,11 +73,11 @@ export default function SquadPage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/fantasy/team"] });
-      toast({ title: "Mentve!", description: "A felállásod sikeresen mentve." });
+      toast({ title: t("squad.saved"), description: t("squad.saved.desc") });
       setLocalSlots(null);
     },
     onError: (err: any) => {
-      toast({ title: "Hiba", description: err.message, variant: "destructive" });
+      toast({ title: t("squad.error"), description: err.message, variant: "destructive" });
     },
   });
 
@@ -107,19 +104,19 @@ export default function SquadPage() {
       (s.player?.clubId || (players?.find((p: any) => p.id === s.playerId)?.clubId)) === player.clubId
     ).length;
     if (sameClubCount >= MAX_FROM_SAME_CLUB) {
-      toast({ title: "Klub limit!", description: `Maximum ${MAX_FROM_SAME_CLUB} játékos lehet egy klubból.`, variant: "destructive" });
+      toast({ title: t("squad.error.clubLimit"), description: t("squad.error.clubLimit.desc"), variant: "destructive" });
       return;
     }
 
     // Budget check
     if (budgetUsed + player.price > budgetTotal) {
-      toast({ title: "Költségvetés túllépés!", description: "Nincs elég költségkeret ehhez a játékoshoz.", variant: "destructive" });
+      toast({ title: t("squad.error.budget"), description: t("squad.error.budget.desc"), variant: "destructive" });
       return;
     }
 
     // Max 14 players
     if (current.length >= 14) {
-      toast({ title: "Keret tele!", description: "Maximum 14 játékos lehet a keretben.", variant: "destructive" });
+      toast({ title: t("squad.error.maxPlayers"), description: t("squad.error.maxPlayers.desc"), variant: "destructive" });
       return;
     }
 
@@ -175,23 +172,23 @@ export default function SquadPage() {
   return (
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-        <h1 className="text-xl font-bold text-foreground">Csapatépítő</h1>
+        <h1 className="text-xl font-bold text-foreground">{t("squad.title")}</h1>
         <Button onClick={() => saveMutation.mutate()} disabled={saveMutation.isPending} data-testid="button-save-lineup">
           <Save className="h-4 w-4 mr-2" />
-          {saveMutation.isPending ? "Mentés..." : "Felállás mentése"}
+          {saveMutation.isPending ? t("squad.saving") : t("squad.save")}
         </Button>
       </div>
 
       {/* Budget Bar */}
       <Card className="bg-card border-border">
         <CardContent className="py-3 flex items-center gap-4">
-          <span className="text-sm text-muted-foreground">Költségkeret:</span>
+          <span className="text-sm text-muted-foreground">{t("squad.budget")}:</span>
           <Progress value={(budgetUsed / budgetTotal) * 100} className="flex-1 h-2" />
           <span className="text-sm font-mono font-semibold" data-testid="text-budget">
             {budgetUsed.toFixed(1)} / {budgetTotal}.0M
           </span>
           <Badge variant={budgetLeft >= 0 ? "secondary" : "destructive"}>
-            {budgetLeft >= 0 ? `${budgetLeft.toFixed(1)}M szabad` : "Túlköltés!"}
+            {budgetLeft >= 0 ? `${budgetLeft.toFixed(1)}M ${t("squad.budgetLeft")}` : t("squad.error.budget")}
           </Badge>
         </CardContent>
       </Card>
@@ -201,7 +198,7 @@ export default function SquadPage() {
         <div className="lg:col-span-2 space-y-4">
           <Card className="bg-card border-border overflow-hidden">
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm">Pálya nézet</CardTitle>
+              <CardTitle className="text-sm">{t("squad.court")}</CardTitle>
             </CardHeader>
             <CardContent>
               {/* Court visualization */}
@@ -236,7 +233,7 @@ export default function SquadPage() {
 
               {/* Bench */}
               <div className="mt-3 p-3 bg-muted/30 rounded-lg">
-                <div className="text-xs text-muted-foreground mb-2 font-medium">KISPAD</div>
+                <div className="text-xs text-muted-foreground mb-2 font-medium">{t("squad.benchLabel")}</div>
                 <div className="flex gap-2 flex-wrap">
                   {bench.length > 0 ? bench.map((s: any) => (
                     <div key={s.playerId} className="bg-card rounded px-2 py-1 text-xs flex items-center gap-1 border border-border">
@@ -246,7 +243,7 @@ export default function SquadPage() {
                       </button>
                     </div>
                   )) : (
-                    <span className="text-xs text-muted-foreground">Üres kispad</span>
+                    <span className="text-xs text-muted-foreground">{t("squad.emptySlot")}</span>
                   )}
                 </div>
               </div>
@@ -269,7 +266,7 @@ export default function SquadPage() {
                     className="text-xs h-7 px-2"
                     data-testid={`button-filter-${pos.toLowerCase()}`}
                   >
-                    {POS_LABELS[pos]}
+                    {t(`squad.position.${pos}` as any)}
                   </Button>
                 ))}
               </div>
@@ -277,7 +274,7 @@ export default function SquadPage() {
                 <div className="relative flex-1">
                   <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
-                    placeholder="Játékos keresése..."
+                    placeholder={t("squad.search")}
                     value={search}
                     onChange={e => setSearch(e.target.value)}
                     className="pl-8 h-8 text-sm"
@@ -289,7 +286,7 @@ export default function SquadPage() {
                     <SelectValue placeholder="Klub szűrő" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">Összes klub</SelectItem>
+                    <SelectItem value="all">{t("squad.allClubs")}</SelectItem>
                     {clubs?.map((c: any) => (
                       <SelectItem key={c.id} value={c.id.toString()}>{c.name}</SelectItem>
                     ))}
@@ -306,12 +303,12 @@ export default function SquadPage() {
                 <table className="w-full text-sm">
                   <thead className="sticky top-0 bg-card z-10">
                     <tr className="border-b border-border text-xs text-muted-foreground">
-                      <th className="text-left py-2 px-3">Játékos</th>
-                      <th className="text-left py-2 px-2">Poz.</th>
-                      <th className="text-right py-2 px-2">Ár</th>
-                      <th className="text-right py-2 px-2">Pont</th>
-                      <th className="text-right py-2 px-2">Forma</th>
-                      <th className="text-right py-2 px-2">%</th>
+                      <th className="text-left py-2 px-3">{t("squad.columns.player")}</th>
+                      <th className="text-left py-2 px-2">{t("squad.columns.pos")}</th>
+                      <th className="text-right py-2 px-2">{t("squad.columns.price")}</th>
+                      <th className="text-right py-2 px-2">{t("squad.columns.pts")}</th>
+                      <th className="text-right py-2 px-2">{t("squad.columns.form")}</th>
+                      <th className="text-right py-2 px-2">{t("squad.columns.sel")}</th>
                       <th className="py-2 px-2"></th>
                     </tr>
                   </thead>

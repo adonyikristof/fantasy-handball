@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useI18n } from "@/lib/i18n";
 import { Link } from "wouter";
 import { useAuth } from "@/lib/auth";
 import { useQuery } from "@tanstack/react-query";
@@ -21,7 +22,7 @@ function CountdownTimer({ deadline }: { deadline: string }) {
       const target = new Date(deadline).getTime();
       const diff = target - now;
       if (diff <= 0) {
-        setTimeLeft("Lejárt");
+        setTimeLeft(t("dashboard.expired"));
         return;
       }
       const days = Math.floor(diff / (1000 * 60 * 60 * 24));
@@ -42,6 +43,7 @@ function CountdownTimer({ deadline }: { deadline: string }) {
 
 export default function DashboardPage() {
   const { token } = useAuth();
+  const { t } = useI18n();
 
   const { data: gameweek, isLoading: gwLoading } = useQuery({
     queryKey: ["/api/gameweeks/active"],
@@ -68,9 +70,9 @@ export default function DashboardPage() {
   });
 
   const notifications = [
-    { icon: AlertTriangle, text: "Karabatić sérülés miatt kétséges a következő meccsre", type: "warning" },
-    { icon: Clock, text: "Átigazolási határidő: 3 nap múlva", type: "info" },
-    { icon: Star, text: "Csapatod a top 15%-ban van a globális ranglistán!", type: "success" },
+    { icon: AlertTriangle, text: t("dashboard.notif.injury"), type: "warning" },
+    { icon: Clock, text: t("dashboard.notif.deadline"), type: "info" },
+    { icon: Star, text: t("dashboard.notif.rank"), type: "success" },
   ];
 
   if (gwLoading || teamLoading) {
@@ -92,22 +94,22 @@ export default function DashboardPage() {
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h1 className="text-xl font-bold text-foreground" data-testid="text-dashboard-title">
-            {gameweek?.name || "Aktuális forduló"}
+            {gameweek?.name || t("dashboard.currentRound")}
           </h1>
           <div className="flex items-center gap-2 mt-1 text-sm text-muted-foreground">
             <Clock className="h-4 w-4" />
-            Határidő: {gameweek && <CountdownTimer deadline={gameweek.deadline} />}
+            {t("dashboard.deadline")}: {gameweek && <CountdownTimer deadline={gameweek.deadline} />}
           </div>
         </div>
         <div className="flex gap-2">
           <Link href="/squad">
             <Button size="sm" data-testid="link-squad-builder">
-              <Users className="h-4 w-4 mr-2" /> Csapatépítő
+              <Users className="h-4 w-4 mr-2" /> {t("dashboard.squadBuilder")}
             </Button>
           </Link>
           <Link href="/live">
             <Button size="sm" variant="secondary" data-testid="link-live-center">
-              <Zap className="h-4 w-4 mr-2" /> Élő központ
+              <Zap className="h-4 w-4 mr-2" /> {t("dashboard.liveCenter")}
             </Button>
           </Link>
         </div>
@@ -117,34 +119,34 @@ export default function DashboardPage() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <Card className="bg-card border-border">
           <CardContent className="pt-5 pb-4">
-            <div className="text-xs text-muted-foreground mb-1">Összpontszám</div>
+            <div className="text-xs text-muted-foreground mb-1">{t("dashboard.totalPoints")}</div>
             <div className="text-2xl font-bold text-foreground" data-testid="text-total-points">
               {team?.totalPoints || 0}
             </div>
-            <div className="text-xs text-muted-foreground mt-1">pont</div>
+            <div className="text-xs text-muted-foreground mt-1">{t("dashboard.points")}</div>
           </CardContent>
         </Card>
         <Card className="bg-card border-border">
           <CardContent className="pt-5 pb-4">
-            <div className="text-xs text-muted-foreground mb-1">Forduló pont</div>
+            <div className="text-xs text-muted-foreground mb-1">{t("dashboard.roundPoints")}</div>
             <div className="text-2xl font-bold text-secondary" data-testid="text-gw-points">47</div>
-            <div className="text-xs text-muted-foreground mt-1">élő</div>
+            <div className="text-xs text-muted-foreground mt-1">{t("dashboard.live")}</div>
           </CardContent>
         </Card>
         <Card className="bg-card border-border">
           <CardContent className="pt-5 pb-4">
-            <div className="text-xs text-muted-foreground mb-1">Rangsor</div>
+            <div className="text-xs text-muted-foreground mb-1">{t("dashboard.rank")}</div>
             <div className="text-2xl font-bold text-foreground" data-testid="text-rank">
               <TrendingUp className="inline h-5 w-5 text-green-500 mr-1" />3.
             </div>
-            <div className="text-xs text-muted-foreground mt-1">hely</div>
+            <div className="text-xs text-muted-foreground mt-1">{t("dashboard.place")}</div>
           </CardContent>
         </Card>
         <Card className="bg-card border-border">
           <CardContent className="pt-5 pb-4">
-            <div className="text-xs text-muted-foreground mb-1">Igazolások</div>
+            <div className="text-xs text-muted-foreground mb-1">{t("dashboard.transfers")}</div>
             <div className="text-2xl font-bold text-foreground" data-testid="text-transfers">2</div>
-            <div className="text-xs text-muted-foreground mt-1">hátra</div>
+            <div className="text-xs text-muted-foreground mt-1">{t("dashboard.remaining")}</div>
           </CardContent>
         </Card>
       </div>
@@ -155,31 +157,31 @@ export default function DashboardPage() {
           <CardHeader className="pb-3">
             <CardTitle className="text-base flex items-center gap-2">
               <Trophy className="h-4 w-4 text-primary" />
-              Saját csapatom
+              {t("dashboard.myTeam")}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             <div className="flex justify-between text-sm">
-              <span className="text-muted-foreground">Csapatnév</span>
+              <span className="text-muted-foreground">{t("dashboard.teamName")}</span>
               <span className="font-medium" data-testid="text-team-name">{team?.name || "—"}</span>
             </div>
             <div className="flex justify-between text-sm">
-              <span className="text-muted-foreground">Összpont</span>
+              <span className="text-muted-foreground">{t("dashboard.totalPts")}</span>
               <span className="font-medium">{team?.totalPoints || 0}</span>
             </div>
             <div className="flex justify-between text-sm">
-              <span className="text-muted-foreground">Költségkeret</span>
+              <span className="text-muted-foreground">{t("dashboard.budget")}</span>
               <span className="font-medium">{team?.budget?.toFixed(1) || "100.0"}M</span>
             </div>
             <div className="flex justify-between text-sm">
-              <span className="text-muted-foreground">Kapitány</span>
+              <span className="text-muted-foreground">{t("dashboard.captain")}</span>
               <span className="font-medium text-primary" data-testid="text-captain">
                 {captain?.player ? `${captain.player.firstName} ${captain.player.lastName}` : "—"}
               </span>
             </div>
             <Link href="/squad">
               <Button variant="outline" size="sm" className="w-full mt-2" data-testid="link-manage-team">
-                Csapat kezelése <ArrowRight className="h-3 w-3 ml-1" />
+                {t("dashboard.manageTeam")} <ArrowRight className="h-3 w-3 ml-1" />
               </Button>
             </Link>
           </CardContent>
@@ -190,7 +192,7 @@ export default function DashboardPage() {
           <CardHeader className="pb-3">
             <CardTitle className="text-base flex items-center gap-2">
               <Calendar className="h-4 w-4 text-secondary" />
-              Közelgő meccsek
+              {t("dashboard.upcomingMatches")}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
@@ -224,7 +226,7 @@ export default function DashboardPage() {
           <CardHeader className="pb-3">
             <CardTitle className="text-base flex items-center gap-2">
               <AlertTriangle className="h-4 w-4 text-yellow-500" />
-              Értesítések
+              {t("dashboard.notifications")}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
